@@ -119,9 +119,8 @@ app.use('/api/achievements', require('./routes/achievements'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/debug', require('./routes/debug'));
 app.use('/api/learning', require('./routes/learning'));
-app.use('/api/peers', require('./routes/peers'));
-app.use('/api/career', require('./routes/career'));
 app.use('/api/recommendations', require('./routes/recommendations'));
+app.use('/api/time-recommendations', require('./routes/timeRecommendations')); // Smart time-based recommendations
 app.use('/api/chat', require('./routes/chat-ultra-simple')); // Ultra simple chat
 
 // Health check endpoint

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCourses, Course } from '../contexts/CourseContext';
 import { BookOpen, Clock, Award, TrendingUp, Search, Filter, Play, CheckCircle, Star, ArrowRight, CreditCard, Brain, Target, Zap, Users, Trophy, Sparkles, Activity, BarChart3, PieChart, Calendar, Medal, Gift, ChevronRight, BookmarkCheck } from 'lucide-react';
-import UniqueFeatureNav from './UniqueFeatureNav';
 import paymentService from '../services/paymentService';
+import TimeAvailabilitySelector from './TimeAvailabilitySelector';
+import SmartRecommendations from './SmartRecommendations';
 
 interface DashboardProps {
   onCourseSelect?: (course: Course) => void;
@@ -17,6 +18,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onCourseSelect, onViewCertificate
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
   const [paymentStatuses, setPaymentStatuses] = useState<{ [courseId: string]: any }>({});
+  const [availableTime, setAvailableTime] = useState<number>(30);
+  const [recommendationCount, setRecommendationCount] = useState<number>(0);
 
   // Helper function to display rating properly
   const formatRating = (rating: any) => {
@@ -434,11 +437,51 @@ const Dashboard: React.FC<DashboardProps> = ({ onCourseSelect, onViewCertificate
           {/* Overview Tab */}
           {activeTab === 'overview' && (
             <div className="space-y-12">
-              {/* AI-Enhanced Unique Features */}
-              <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-sm rounded-3xl p-8 border border-indigo-200/50 dark:border-indigo-700/50">
-                <UniqueFeatureNav />
+              {/* Smart Time-Based Recommendations */}
+              <div className="bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800 rounded-3xl p-8 border border-blue-100 dark:border-gray-700 shadow-xl">
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl blur opacity-50 animate-pulse"></div>
+                      <div className="relative p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl">
+                        <Clock className="w-8 h-8 text-white" />
+                      </div>
+                    </div>
+                    <div>
+                      <h2 className="text-4xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-1">
+                        Smart Learning Plan
+                      </h2>
+                      <p className="text-gray-600 dark:text-gray-400 text-lg">
+                        AI-powered recommendations tailored to your schedule
+                      </p>
+                    </div>
+                  </div>
+                  {recommendationCount > 0 && (
+                    <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full border border-blue-200 dark:border-gray-600">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                        {recommendationCount} lessons available
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
+                  {/* Time Selector - Left Side */}
+                  <div className="xl:col-span-4">
+                    <TimeAvailabilitySelector onTimeChange={setAvailableTime} />
+                  </div>
+                  
+                  {/* Recommendations - Right Side */}
+                  <div className="xl:col-span-8">
+                    <SmartRecommendations 
+                      availableTime={availableTime} 
+                      onRecommendationsFetched={setRecommendationCount}
+                    />
+                  </div>
+                </div>
               </div>
-              
+
               {/* Interactive Progress Dashboard */}
               <div className="bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-3xl p-8 border border-gray-200/50 dark:border-gray-700/50 shadow-2xl">
                 <div className="flex items-center justify-between mb-8">

@@ -156,6 +156,20 @@ const userSchema = new mongoose.Schema({
     type: [String],
     default: []
   },
+  // Time-based learning preferences
+  dailyTimeAvailability: {
+    type: Number, // in minutes (e.g., 15, 30, 60)
+    default: 30
+  },
+  preferredLearningTime: {
+    type: String,
+    enum: ['morning', 'afternoon', 'evening', 'anytime'],
+    default: 'anytime'
+  },
+  lastTimeUpdate: {
+    type: Date,
+    default: Date.now
+  },
   // Recommendation system fields
   recommendationProfile: {
     questionnaire: {

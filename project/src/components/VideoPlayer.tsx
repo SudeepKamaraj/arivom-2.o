@@ -96,7 +96,40 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   // Build URL preference: DB lesson URL -> custom override -> course preview
   const customUrl = (typeof window !== 'undefined') ? localStorage.getItem(`custom_video_url_${lessonId}`) : null;
-  const videoUrl = lesson?.url || customUrl || course.previewVideoUrl;
+  const videoUrl = lesson?.url || lesson?.videoUrl || customUrl || course.previewVideoUrl;
+  
+  // Check if it's a Cloudinary embed URL
+  const isCloudinaryEmbed = videoUrl?.includes('player.cloudinary.com/embed');
+  
+  // Extract cloudinary details from embed URL if needed
+  const getCloudinaryVideoUrl = (url: string) => {
+    if (!url) return url;
+    
+    // If it's already a direct video URL, return it
+    if (url.includes('.mp4') || url.includes('.mov') || url.includes('res.cloudinary.com/video')) {
+      return url;
+    }
+    
+    // If it's an embed URL, extract public_id and cloud_name
+    if (url.includes('player.cloudinary.com/embed')) {
+      try {
+        const urlObj = new URL(url);
+        const cloudName = urlObj.searchParams.get('cloud_name');
+        const publicId = urlObj.searchParams.get('public_id');
+        
+        if (cloudName && publicId) {
+          // Convert to direct video URL
+          return `https://res.cloudinary.com/${cloudName}/video/upload/${publicId}.mp4`;
+        }
+      } catch (e) {
+        console.error('Error parsing Cloudinary URL:', e);
+      }
+    }
+    
+    return url;
+  };
+  
+  const directVideoUrl = getCloudinaryVideoUrl(videoUrl);
 
   const watchKey = `watch_${userId}_${lessonId}`;
   
@@ -272,8 +305,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
               onLoadedMetadata={() => setDuration(videoRef.current?.duration || 0)}
+              crossOrigin="anonymous"
             >
-              <source src={videoUrl} type="video/mp4" />
+              <source src={directVideoUrl} type="video/mp4" />
               Your browser does not support the video tag.
             </video>
             

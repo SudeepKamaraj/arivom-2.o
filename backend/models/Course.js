@@ -40,9 +40,19 @@ const courseSchema = new mongoose.Schema({
     title: String,
     description: String,
     url: String,
-    duration: Number,
+    videoUrl: String, // Cloudinary URL
+    duration: Number, // in minutes
+    videoDuration: Number, // Duration from Cloudinary
     thumbnail: String,
-    order: Number
+    order: Number,
+    cloudinaryPublicId: String, // For video management
+    cloudinaryFormat: String,
+    estimatedTime: Number, // estimated time to complete in minutes (for time-based recommendations)
+    contentType: {
+      type: String,
+      enum: ['video', 'reading', 'quiz', 'practice'],
+      default: 'video'
+    }
   }],
   assessmentMode: {
     type: String,

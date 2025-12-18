@@ -755,17 +755,30 @@ const AdminCourses: React.FC = () => {
                               onChange={e=>{const arr=[...form.videos];arr[idx].duration=Number(e.target.value);setForm({...form,videos:arr});}} 
                             />
                           </div>
-                          <div className="space-y-2">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Video URL</label>
-                            <input 
-                              className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" 
-                              placeholder="https://example.com/video.mp4" 
+                          <div className="space-y-2 col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                              <span>Cloudinary Video URL</span>
+                              <a 
+                                href="/admin/videos" 
+                                target="_blank" 
+                                className="text-xs text-cyan-600 hover:text-cyan-700 underline"
+                              >
+                                Get Cloudinary URL →
+                              </a>
+                            </label>
+                            <textarea 
+                              className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono text-sm" 
+                              placeholder="Paste your Cloudinary video URL here (embed or direct URL)" 
+                              rows={2}
                               value={v.url} 
                               onChange={e=>{const arr=[...form.videos];arr[idx].url=e.target.value;setForm({...form,videos:arr});}} 
                             />
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              Supports: https://player.cloudinary.com/embed/... or https://res.cloudinary.com/.../video.mp4
+                            </p>
                           </div>
                           <div className="space-y-2">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Thumbnail URL</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Thumbnail URL (Optional)</label>
                             <input 
                               className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" 
                               placeholder="https://example.com/thumb.jpg" 
@@ -773,28 +786,6 @@ const AdminCourses: React.FC = () => {
                               onChange={e=>{const arr=[...form.videos];arr[idx].thumbnail=e.target.value;setForm({...form,videos:arr});}} 
                             />
                           </div>
-                        </div>
-                        
-                        <div className="border-t border-gray-200 dark:border-gray-600 pt-4">
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Upload Video File</label>
-                          <input 
-                            type="file" 
-                            accept="video/*" 
-                            className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                            onChange={async (e)=>{
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              try {
-                                const res = await uploadsApi.uploadVideo(file, token);
-                                const arr = [...form.videos];
-                                arr[idx].url = res.url;
-                                setForm({ ...form, videos: arr });
-                                alert('Video uploaded successfully!');
-                              } catch {
-                                alert('Upload failed. Please try again.');
-                              }
-                            }} 
-                          />
                         </div>
                       </div>
                     ))}

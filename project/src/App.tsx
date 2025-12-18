@@ -14,14 +14,13 @@ import AllCourses from './components/AllCourses';
 import Navigation from './components/Navigation';
 import LoadingSpinner from './components/LoadingSpinner';
 import AdminCourses from './components/AdminCourses';
+import AdminVideoManager from './components/AdminVideoManager';
+import CloudinaryVideoTest from './components/CloudinaryVideoTest';
 import Profile from './components/Profile.tsx';
 import Settings from './components/Settings.tsx';
 import AchievementsPage from './components/AchievementsPage';
 import PaymentDebugger from './components/PaymentDebugger';
 import CheckoutPage from './components/CheckoutPage';
-import PeerLearning from './components/PeerLearning';
-import CareerHub from './components/CareerHub';
-import InteractiveAssessments from './components/InteractiveAssessments';
 import AuthenticationFlow from './components/AuthenticationFlow';
 import ChatBot from './components/ChatBot';
 
@@ -172,13 +171,12 @@ function AppContent() {
             />
           } />
           <Route path="/admin-courses" element={<AdminCourses />} />
+          <Route path="/admin/videos" element={<AdminVideoManager />} />
+          <Route path="/admin/video-test" element={<CloudinaryVideoTest />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/achievements" element={<AchievementsPage />} />
           <Route path="/checkout/:courseId" element={<CheckoutPage />} />
-          <Route path="/peer-learning" element={<PeerLearning />} />
-          <Route path="/career-hub" element={<CareerHub />} />
-          <Route path="/assessments" element={<InteractiveAssessments courseId="all" />} />
           <Route path="/courses/:courseSlug" element={
             <CourseWrapper>
               {(course) => (
