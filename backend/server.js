@@ -177,7 +177,7 @@ app.use('*', (req, res) => {
 });
 
 const PORT = process.env.PORT || 5001;
-const HOST = process.env.HOST || 'localhost'; // Changed to localhost for local development
+const HOST = process.env.HOST || '0.0.0.0'; // Bind to 0.0.0.0 for Render deployment
 
 // Add global error handlers
 process.on('uncaughtException', (err) => {

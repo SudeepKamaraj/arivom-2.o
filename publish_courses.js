@@ -4,7 +4,7 @@ const updateCoursesToPublished = async () => {
     console.log('=== Updating Courses to Published Status ===\n');
     
     // Get all courses (admin view, not filtered by published status)
-    const allCoursesResponse = await fetch('http://localhost:5001/api/courses/admin/all', {
+    const allCoursesResponse = await fetch(`http://localhost:5001/api/courses/admin/all`, {
       headers: {
         'Authorization': 'Bearer dummy-token-for-testing' // This might need auth
       }
