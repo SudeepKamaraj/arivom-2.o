@@ -89,10 +89,12 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
 
     setLoading(true);
     setError('');
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
     
-    // Try direct signup without OTP (fallback for when SMTP is unavailable)
     try {
-      const directResponse = await fetch(getApiUrl('/auth/signup/direct'), {
+      const response = await fetch(getApiUrl(API_CONFIG.ENDPOINTS.AUTH.SIGNUP_REQUEST_OTP), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -102,30 +104,43 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
           phone: signupData.phone.trim(),
           password: signupData.password,
           confirmPassword: signupData.confirmPassword
-        })
+        }),
+        signal: controller.signal
       });
 
-      const directData = await directResponse.json();
-      
-      if (directResponse.ok) {
-        // Store token
-        localStorage.setItem('authToken', directData.token);
-        localStorage.setItem('user', JSON.stringify(directData.user));
-        
-        // Clear error and show success message
-        setError('');
-        setSuccessMessage('Account created successfully! Redirecting to dashboard...');
-        setLoading(false);
-        
-        // Reload page to update auth context and redirect to dashboard
-        setTimeout(() => {
-          window.location.href = '/';
-        }, 1500);
+      clearTimeout(timeoutId);
+      let data: any = {};
+      try { data = await response.json(); } catch {}
+
+      if (response.ok) {
+        // Check if email was sent successfully
+        if (data.otpSent) {
+          onNavigateToOtp(signupData.email.trim(), true);
+        } else if (data.emailFailed) {
+          // SMTP failed, redirect back to landing with message
+          setError('Email service temporarily unavailable. Please try again later or contact support.');
+          setLoading(false);
+          setTimeout(() => {
+            setError('');
+          }, 5000);
+        } else {
+          setError(data?.message || 'Signup failed');
+        }
       } else {
-        setError(directData?.message || 'Signup failed');
+        setError(data?.message || `Signup failed (${response.status})`);
       }
     } catch (err: any) {
-      setError('Network error. Please try again.');
+      clearTimeout(timeoutId);
+      if (err?.name === 'AbortError') {
+        // Request timed out - redirect to landing with message
+        setError('Request timed out. Please check your connection and try again.');
+        setLoading(false);
+        setTimeout(() => {
+          setError('');
+        }, 5000);
+      } else {
+        setError('Network error. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
