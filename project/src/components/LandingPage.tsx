@@ -137,7 +137,7 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
       if (err?.name === 'AbortError') {
         // Request timed out - try direct signup
         try {
-          const directResponse = await fetch(`${API_CONFIG.BASE_URL}/auth/otp/signup/direct`, {
+          const directResponse = await fetch(`${API_CONFIG.BASE_URL}/auth/signup/direct`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
