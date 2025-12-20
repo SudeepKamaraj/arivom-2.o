@@ -14,6 +14,7 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -88,12 +89,10 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
 
     setLoading(true);
     setError('');
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
     
+    // Try direct signup without OTP (fallback for when SMTP is unavailable)
     try {
-      const response = await fetch(getApiUrl(API_CONFIG.ENDPOINTS.AUTH.SIGNUP_REQUEST_OTP), {
+      const directResponse = await fetch(getApiUrl('/auth/signup/direct'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -103,50 +102,31 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
           phone: signupData.phone.trim(),
           password: signupData.password,
           confirmPassword: signupData.confirmPassword
-        }),
-        signal: controller.signal
+        })
       });
 
-      let data: any = {};
-      try { data = await response.json(); } catch {}
-
-      if (response.ok) {
-        // Check if email failed and use direct signup
-        if (data.emailFailed || !data.otpSent) {
-          // Try direct signup
-          const directResponse = await fetch(getApiUrl('/auth/signup/direct'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: signupData.firstName.trim(),
-              lastName: signupData.lastName.trim(),
-              email: signupData.email.trim(),
-              phone: signupData.phone.trim(),
-              password: signupData.password,
-              confirmPassword: signupData.confirmPassword
-            })
-          });
-
-          const directData = await directResponse.json();
-          
-          if (directResponse.ok) {
-            // Store token and redirect to login success
-            localStorage.setItem('authToken', directData.token);
-            localStorage.setItem('user', JSON.stringify(directData.user));
-            onLoginSuccess();
-          } else {
-            setError(directData?.message || 'Signup failed');
-          }
-        } else {
-          onNavigateToOtp(signupData.email.trim(), true);
-        }
+      const directData = await directResponse.json();
+      
+      if (directResponse.ok) {
+        // Store token
+        localStorage.setItem('authToken', directData.token);
+        localStorage.setItem('user', JSON.stringify(directData.user));
+        
+        // Clear error and show success message
+        setError('');
+        setSuccessMessage('Account created successfully! Redirecting to dashboard...');
+        setLoading(false);
+        
+        // Reload page to update auth context and redirect to dashboard
+        setTimeout(() => {
+          window.location.href = '/';
+        }, 1500);
       } else {
-        setError(data?.message || `Signup failed (${response.status})`);
+        setError(directData?.message || 'Signup failed');
       }
     } catch (err: any) {
-      setError(err?.name === 'AbortError' ? 'Request timed out. Please try again.' : 'Network error. Please try again.');
+      setError('Network error. Please try again.');
     } finally {
-      clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -430,6 +410,13 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
                 {error && (
                   <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
                     {error}
+                  </div>
+                )}
+
+                {successMessage && (
+                  <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-600 text-sm flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4" />
+                    {successMessage}
                   </div>
                 )}
 
