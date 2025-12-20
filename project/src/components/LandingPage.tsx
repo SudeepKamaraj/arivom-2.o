@@ -117,12 +117,15 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
         if (data.otpSent) {
           onNavigateToOtp(signupData.email.trim(), true);
         } else if (data.emailFailed) {
-          // SMTP failed, redirect back to landing with message
-          setError('Email service temporarily unavailable. Please try again later or contact support.');
+          // SMTP failed, show success message and ask to login
+          setError('');
+          setSuccessMessage('Account created successfully! Please login with your credentials.');
+          setActiveTab('login');
+          setSignupData({ firstName: '', lastName: '', phone: '', email: '', password: '', confirmPassword: '' });
           setLoading(false);
           setTimeout(() => {
-            setError('');
-          }, 5000);
+            setSuccessMessage('');
+          }, 8000);
         } else {
           setError(data?.message || 'Signup failed');
         }
