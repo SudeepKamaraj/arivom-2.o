@@ -4,7 +4,7 @@
 
 ### 1. **Removed File Upload Option**
 - ❌ No more file upload forms
-- ✅ Simple URL paste interface
+-       ✅ Simple URL paste interface
 - ✅ Works with Cloudinary URLs directly
 
 ### 2. **Smart URL Conversion**
