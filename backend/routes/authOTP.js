@@ -17,6 +17,75 @@ const { sendOtpEmail, sendWelcomeEmail } = require('../services/emailService');
 // Temporary storage for pending signups (in production, use Redis or database)
 const pendingSignups = new Map();
 
+// Direct signup without OTP (fallback when SMTP fails)
+router.post('/signup/direct', async (req, res) => {
+  try {
+    console.log('Direct signup request:', req.body);
+    const { name, lastName, email, phone, password, confirmPassword } = req.body;
+    
+    if (!name || !email || !password || !confirmPassword) {
+      return res.status(400).json({ message: 'Name, email, password, and confirm password are required' });
+    }
+    
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: 'Passwords do not match' });
+    }
+
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: 'Please enter a valid email address' });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: 'User already exists' });
+    }
+
+    // Create user directly
+    const user = new User({
+      firstName: name.trim(),
+      lastName: lastName?.trim() || '',
+      username: email.split('@')[0],
+      email: email.trim().toLowerCase(),
+      phone: phone?.trim(),
+      password, // Will be hashed by pre-save hook
+      role: 'student',
+      skills: [],
+      interests: '',
+      careerObjective: '',
+      isActive: true,
+      loginCount: 0,
+      skillsSelected: false
+    });
+
+    await user.save();
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { userId: user._id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.json({
+      message: 'Registration successful!',
+      token,
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        skillsSelected: user.skillsSelected
+      }
+    });
+  } catch (error) {
+    console.error('Direct signup error:', error);
+    res.status(500).json({ message: 'Signup failed: ' + error.message });
+  }
+});
+
 // Request OTP for signup
 router.post('/signup/request-otp', async (req, res) => {
   try {
@@ -65,17 +134,28 @@ router.post('/signup/request-otp', async (req, res) => {
       expires
     });
 
-    // Send OTP email
-    await sendOtpEmail(email, otp);
-
-    res.json({ 
-      message: 'OTP sent to your email. Please verify to complete registration.',
-      otpSent: true,
-      email 
-    });
+    // Try to send OTP email, but if it fails, return success with flag
+    try {
+      await sendOtpEmail(email, otp);
+      res.json({ 
+        message: 'OTP sent to your email. Please verify to complete registration.',
+        otpSent: true,
+        email 
+      });
+    } catch (emailError) {
+      console.error('Email sending failed:', emailError);
+      // Fallback: Return success but indicate email failed
+      res.json({ 
+        message: 'Email service unavailable. Use direct signup instead.',
+        otpSent: false,
+        emailFailed: true,
+        email,
+        fallbackEndpoint: '/api/auth/signup/direct'
+      });
+    }
   } catch (error) {
     console.error('Signup OTP request error:', error);
-    res.status(500).json({ message: 'Failed to send OTP' });
+    res.status(500).json({ message: 'Failed to process signup request' });
   }
 });
 

@@ -111,7 +111,35 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
       try { data = await response.json(); } catch {}
 
       if (response.ok) {
-        onNavigateToOtp(signupData.email.trim(), true);
+        // Check if email failed and use direct signup
+        if (data.emailFailed || !data.otpSent) {
+          // Try direct signup
+          const directResponse = await fetch(getApiUrl('/auth/signup/direct'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: signupData.firstName.trim(),
+              lastName: signupData.lastName.trim(),
+              email: signupData.email.trim(),
+              phone: signupData.phone.trim(),
+              password: signupData.password,
+              confirmPassword: signupData.confirmPassword
+            })
+          });
+
+          const directData = await directResponse.json();
+          
+          if (directResponse.ok) {
+            // Store token and redirect to login success
+            localStorage.setItem('authToken', directData.token);
+            localStorage.setItem('user', JSON.stringify(directData.user));
+            onLoginSuccess();
+          } else {
+            setError(directData?.message || 'Signup failed');
+          }
+        } else {
+          onNavigateToOtp(signupData.email.trim(), true);
+        }
       } else {
         setError(data?.message || `Signup failed (${response.status})`);
       }
