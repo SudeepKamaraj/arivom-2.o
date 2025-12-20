@@ -135,14 +135,44 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
     } catch (err: any) {
       clearTimeout(timeoutId);
       if (err?.name === 'AbortError') {
-        // Request timed out - redirect to landing with message
-        setError('Request timed out. Please check your connection and try again.');
-        setLoading(false);
-        setTimeout(() => {
-          setError('');
-        }, 5000);
+        // Request timed out - try direct signup
+        try {
+          const directResponse = await fetch(`${API_CONFIG.BASE_URL}/auth/otp/signup/direct`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: signupData.firstName,
+              lastName: signupData.lastName,
+              email: signupData.email,
+              phone: signupData.phone,
+              password: signupData.password,
+              confirmPassword: signupData.confirmPassword
+            })
+          });
+
+          const directData = await directResponse.json();
+          
+          if (directResponse.ok) {
+            // Direct signup successful
+            setError('');
+            setSuccessMessage('Account created successfully! Please login with your credentials.');
+            setActiveTab('login');
+            setSignupData({ firstName: '', lastName: '', phone: '', email: '', password: '', confirmPassword: '' });
+            setLoading(false);
+            setTimeout(() => {
+              setSuccessMessage('');
+            }, 8000);
+          } else {
+            setError(directData?.message || 'Signup failed after timeout');
+            setLoading(false);
+          }
+        } catch (directErr) {
+          setError('Network error. Please check your connection and try again.');
+          setLoading(false);
+        }
       } else {
         setError('Network error. Please try again.');
+        setLoading(false);
       }
     } finally {
       setLoading(false);
