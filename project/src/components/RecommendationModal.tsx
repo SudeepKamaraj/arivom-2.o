@@ -17,13 +17,13 @@ interface QuestionnaireData {
   goals: string[];
   timeCommitment: string;
   learningStyle: string;
-  careerLevel: string;
-  industryPreference: string[];
-  currentSkills: string[];
-  projectType: string[];
-  learningPace: string;
-  certificationsNeeded: boolean;
-  budgetRange: string;
+  careerLevel?: string;
+  industryPreference?: string[];
+  currentSkills?: string[];
+  projectType?: string[];
+  learningPace?: string;
+  certificationsNeeded?: boolean;
+  budgetRange?: string;
 }
 
 const RecommendationModal: React.FC<RecommendationModalProps> = ({ 
@@ -39,14 +39,7 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
     interests: [],
     goals: [],
     timeCommitment: '',
-    learningStyle: '',
-    careerLevel: '',
-    industryPreference: [],
-    currentSkills: [],
-    projectType: [],
-    learningPace: '',
-    certificationsNeeded: false,
-    budgetRange: ''
+    learningStyle: ''
   });
   const [recommendations, setRecommendations] = useState<Course[]>([]);
   const [loading, setLoading] = useState(false);
@@ -59,71 +52,30 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
   ];
 
   const interestOptions = [
-    'Web Development', 'Mobile Development', 'Data Science', 'Machine Learning',
-    'Artificial Intelligence', 'Cybersecurity', 'Cloud Computing', 'DevOps',
-    'Game Development', 'UI/UX Design', 'Database Management', 'Programming Languages'
+    'Web Development', 'Mobile Apps', 'Data Science', 'AI/Machine Learning',
+    'Game Development', 'Cybersecurity', 'Cloud & DevOps', 'UI/UX Design'
   ];
 
   const goalOptions = [
-    'Career Change', 'Skill Enhancement', 'Personal Interest', 'Academic Requirements',
-    'Professional Certification', 'Freelancing', 'Entrepreneurship', 'Job Promotion'
+    '💼 Career Switch', '📈 Skill Upgrade', '🎨 Creative Projects', '🚀 Start a Business',
+    '🏆 Get Certified', '💡 Learn for Fun', '👔 Job Promotion'
   ];
 
   const timeOptions = [
-    { value: '1-2', label: '1-2 hours/week', description: 'Casual learning' },
-    { value: '3-5', label: '3-5 hours/week', description: 'Steady progress' },
-    { value: '6-10', label: '6-10 hours/week', description: 'Focused learning' },
-    { value: '10+', label: '10+ hours/week', description: 'Intensive study' }
+    { value: '1-2', label: 'No Courses Yet', description: 'This will be my first online course' },
+    { value: '3-5', label: '1-3 Courses', description: 'Completed a couple of courses' },
+    { value: '6-10', label: '4-10 Courses', description: 'Have good learning experience' },
+    { value: '10+', label: '10+ Courses', description: 'Experienced online learner' }
   ];
 
   const learningOptions = [
-    { value: 'visual', label: 'Visual Learner', description: 'Videos, diagrams, demonstrations' },
-    { value: 'hands-on', label: 'Hands-on Learner', description: 'Projects, coding exercises' },
-    { value: 'reading', label: 'Reading/Text', description: 'Articles, documentation' },
-    { value: 'mixed', label: 'Mixed Approach', description: 'Combination of all methods' }
+    { value: 'video', label: 'Video-Based Courses', description: 'Prefer watching video lectures and tutorials' },
+    { value: 'project', label: 'Project-Based Learning', description: 'Learn by building real-world projects' },
+    { value: 'interactive', label: 'Interactive Coding', description: 'Hands-on exercises and coding challenges' },
+    { value: 'comprehensive', label: 'Comprehensive Courses', description: 'In-depth courses with multiple formats' }
   ];
 
-  const careerLevelOptions = [
-    { value: 'student', label: 'Student', description: 'Currently studying or fresh graduate' },
-    { value: 'entry', label: 'Entry Level', description: '0-2 years professional experience' },
-    { value: 'mid', label: 'Mid Level', description: '2-5 years professional experience' },
-    { value: 'senior', label: 'Senior Level', description: '5+ years professional experience' },
-    { value: 'lead', label: 'Team Lead/Manager', description: 'Leading teams or projects' }
-  ];
-
-  const industryOptions = [
-    'Technology/Software', 'Finance/Banking', 'Healthcare', 'Education', 
-    'E-commerce/Retail', 'Gaming', 'Startups', 'Enterprise/Corporate',
-    'Government', 'Non-profit', 'Media/Entertainment', 'Consulting'
-  ];
-
-  const currentSkillsOptions = [
-    'HTML/CSS', 'JavaScript', 'Python', 'Java', 'React', 'Node.js',
-    'SQL/Database', 'Git/Version Control', 'API Development', 'Testing',
-    'Cloud Platforms', 'Mobile Development', 'Data Analysis', 'Design Tools'
-  ];
-
-  const projectTypeOptions = [
-    'Web Applications', 'Mobile Apps', 'Data Analysis Projects', 'APIs/Backend',
-    'Machine Learning Models', 'Desktop Software', 'Games', 'DevOps/Infrastructure',
-    'E-commerce Sites', 'Portfolio Projects', 'Open Source Contributions', 'Automation Scripts'
-  ];
-
-  const learningPaceOptions = [
-    { value: 'slow', label: 'Take My Time', description: 'Prefer thorough understanding over speed' },
-    { value: 'moderate', label: 'Steady Progress', description: 'Balanced approach to learning' },
-    { value: 'fast', label: 'Quick Learner', description: 'Learn rapidly, cover more ground' },
-    { value: 'intensive', label: 'Bootcamp Style', description: 'Intensive, immersive learning' }
-  ];
-
-  const budgetOptions = [
-    { value: 'free', label: 'Free Only', description: 'Looking for free resources only' },
-    { value: 'low', label: '$1-50/month', description: 'Budget-friendly options' },
-    { value: 'medium', label: '$50-200/month', description: 'Moderate investment in learning' },
-    { value: 'high', label: '$200+/month', description: 'Premium courses and resources' }
-  ];
-
-  const handleArraySelection = (field: 'interests' | 'goals' | 'industryPreference' | 'currentSkills' | 'projectType', value: string) => {
+  const handleArraySelection = (field: 'interests' | 'goals', value: string) => {
     setQuestionnaire(prev => ({
       ...prev,
       [field]: prev[field].includes(value)
@@ -184,82 +136,50 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
       
       // Career level and goals alignment (10 points max)
       questionnaire.goals.forEach(goal => {
-        if (goal === 'Career Change' && course.title.toLowerCase().includes('career')) {
+        if (goal.includes('Career') && course.title.toLowerCase().includes('career')) {
           score += 5;
           reasons.push('Great for career changers');
-        } else if (goal === 'Professional Certification' && course.title.toLowerCase().includes('certification')) {
+        } else if (goal.includes('Certified') && course.title.toLowerCase().includes('certification')) {
           score += 5;
           reasons.push('Offers professional certification');
-        } else if (goal === 'Skill Enhancement' && course.title.toLowerCase().includes('advanced')) {
+        } else if (goal.includes('Skill') && course.title.toLowerCase().includes('advanced')) {
           score += 3;
           reasons.push('Enhances existing skills');
         }
       });
       
-      // Industry preference matching (8 points max)
-      questionnaire.industryPreference.forEach(industry => {
-        if (course.title.toLowerCase().includes(industry.toLowerCase()) ||
-            course.description.toLowerCase().includes(industry.toLowerCase())) {
+      // Past learning experience alignment (5 points max)
+      if (questionnaire.timeCommitment === '1-2') {
+        if (course.level === 'Beginner' && course.duration && course.duration.includes('week')) {
+          score += 5;
+          reasons.push('Perfect starting point for new learners');
+        }
+      } else if (questionnaire.timeCommitment === '10+') {
+        if (course.title.toLowerCase().includes('advanced') || course.title.toLowerCase().includes('bootcamp')) {
+          score += 5;
+          reasons.push('Challenging content for experienced learners');
+        }
+      } else if (questionnaire.timeCommitment === '6-10' || questionnaire.timeCommitment === '3-5') {
+        if (course.level === 'Intermediate') {
           score += 4;
-          reasons.push(`Relevant to ${industry} industry`);
+          reasons.push('Matches your learning experience level');
         }
-      });
-      
-      // Current skills complementarity (10 points max)
-      let skillsMatch = 0;
-      questionnaire.currentSkills.forEach(skill => {
-        if (course.skills?.some(courseSkill => courseSkill.toLowerCase().includes(skill.toLowerCase()))) {
-          skillsMatch += 2;
-        }
-      });
-      if (skillsMatch > 0 && skillsMatch < 6) {
-        score += skillsMatch;
-        reasons.push('Builds on your existing skills');
-      } else if (skillsMatch >= 6) {
-        score += 3; // Don't over-recommend if they already have most skills
-        reasons.push('Advanced concepts in familiar areas');
       }
-      
-      // Project type alignment (8 points max)
-      questionnaire.projectType.forEach(projectType => {
-        if (course.title.toLowerCase().includes(projectType.toLowerCase().replace(' ', '')) ||
-            course.description.toLowerCase().includes(projectType.toLowerCase())) {
-          score += 4;
-          reasons.push(`Perfect for building ${projectType.toLowerCase()}`);
-        }
-      });
-      
-      // Learning pace consideration (5 points max)
-      if (questionnaire.learningPace === 'fast' && course.title.toLowerCase().includes('intensive')) {
+
+      // Course format preference alignment (5 points max)
+      if (questionnaire.learningStyle === 'video' && course.title.toLowerCase().includes('video')) {
         score += 5;
-        reasons.push('Fast-paced learning approach');
-      } else if (questionnaire.learningPace === 'slow' && course.title.toLowerCase().includes('comprehensive')) {
+        reasons.push('Video-based format matches your preference');
+      } else if (questionnaire.learningStyle === 'project' && course.title.toLowerCase().includes('project')) {
         score += 5;
-        reasons.push('Comprehensive, thorough approach');
-      }
-      
-      // Time commitment alignment (5 points max)
-      if (questionnaire.timeCommitment === '1-2' && course.duration && course.duration.includes('week')) {
-        score += 3;
-        reasons.push('Fits your available time commitment');
-      } else if (questionnaire.timeCommitment === '10+' && course.title.toLowerCase().includes('bootcamp')) {
+        reasons.push('Project-focused learning approach');
+      } else if (questionnaire.learningStyle === 'interactive' && 
+                 (course.title.toLowerCase().includes('interactive') || course.title.toLowerCase().includes('coding'))) {
         score += 5;
-        reasons.push('Intensive format matches your commitment');
-      }
-      
-      // Budget consideration (3 points max)
-      if (questionnaire.budgetRange === 'free' && course.price === 0) {
+        reasons.push('Interactive hands-on format');
+      } else if (questionnaire.learningStyle === 'comprehensive') {
         score += 3;
-        reasons.push('Free course within your budget');
-      } else if (questionnaire.budgetRange !== 'free' && course.price > 0) {
-        score += 2;
-        reasons.push('Premium course with additional value');
-      }
-      
-      // Certification preference (3 points max)
-      if (questionnaire.certificationsNeeded && course.certificate) {
-        score += 3;
-        reasons.push('Includes certification');
+        reasons.push('Comprehensive learning path');
       }
       
       // Ensure we have at least one reason
@@ -309,7 +229,7 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
     }
     
     setLoading(false);
-    setStep(11);
+    setStep(6);
   };
 
   const resetModal = () => {
@@ -319,14 +239,7 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
       interests: [],
       goals: [],
       timeCommitment: '',
-      learningStyle: '',
-      careerLevel: '',
-      industryPreference: [],
-      currentSkills: [],
-      projectType: [],
-      learningPace: '',
-      certificationsNeeded: false,
-      budgetRange: ''
+      learningStyle: ''
     });
     setRecommendations([]);
   };
@@ -363,13 +276,13 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
           {/* Progress Bar */}
           <div className="mt-4">
             <div className="flex items-center justify-between text-sm mb-2">
-              <span>Step {step} of {step <= 10 ? '10' : '11'}</span>
-              <span>{Math.round((step / (step <= 10 ? 10 : 11)) * 100)}%</span>
+              <span>Step {step} of {step <= 5 ? '5' : '6'}</span>
+              <span>{Math.round((step / (step <= 5 ? 5 : 6)) * 100)}%</span>
             </div>
             <div className="w-full bg-white/20 rounded-full h-2">
               <div 
                 className="bg-white rounded-full h-2 transition-all duration-500"
-                style={{ width: `${(step / (step <= 10 ? 10 : 11)) * 100}%` }}
+                style={{ width: `${(step / (step <= 5 ? 5 : 6)) * 100}%` }}
               ></div>
             </div>
           </div>
@@ -472,15 +385,15 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
             </div>
           )}
 
-          {/* Step 4: Time Commitment */}
+          {/* Step 4: Past Courses Completed */}
           {step === 4 && (
             <div className="space-y-6">
               <div className="text-center">
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  How much time can you dedicate?
+                  How many online courses have you completed?
                 </h3>
                 <p className="text-gray-600 dark:text-gray-300">
-                  This helps us suggest courses that fit your schedule
+                  This helps us understand your learning experience level
                 </p>
               </div>
               
@@ -507,15 +420,15 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
             </div>
           )}
 
-          {/* Step 5: Learning Style */}
+          {/* Step 5: Preferred Course Format */}
           {step === 5 && (
             <div className="space-y-6">
               <div className="text-center">
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  How do you prefer to learn?
+                  What course format works best for you?
                 </h3>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Choose the learning method that works best for you
+                  Choose the teaching style that helps you learn effectively
                 </p>
               </div>
               
@@ -542,228 +455,8 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
             </div>
           )}
 
-          {/* Step 6: Career Level */}
+          {/* Step 6: Recommendations */}
           {step === 6 && (
-            <div className="space-y-6">
-              <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  What's your current career level?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  This helps us recommend courses appropriate for your professional stage
-                </p>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {careerLevelOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    onClick={() => setQuestionnaire(prev => ({ ...prev, careerLevel: option.value }))}
-                    className={`p-6 rounded-2xl border-2 text-left transition-all duration-300 hover:scale-105 ${
-                      questionnaire.careerLevel === option.value
-                        ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
-                    }`}
-                  >
-                    <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-1">
-                      {option.label}
-                    </h4>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm">
-                      {option.description}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 7: Industry Preference */}
-          {step === 7 && (
-            <div className="space-y-6">
-              <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  Which industries interest you?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Select industries you'd like to work in (multiple selections allowed)
-                </p>
-              </div>
-              
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {industryOptions.map((industry) => (
-                  <button
-                    key={industry}
-                    onClick={() => handleArraySelection('industryPreference', industry)}
-                    className={`p-4 rounded-xl border-2 text-center transition-all duration-300 hover:scale-105 ${
-                      questionnaire.industryPreference.includes(industry)
-                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-indigo-300'
-                    }`}
-                  >
-                    <span className="font-medium text-sm">{industry}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 8: Current Skills */}
-          {step === 8 && (
-            <div className="space-y-6">
-              <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  What skills do you already have?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Select your current skills so we can recommend complementary courses
-                </p>
-              </div>
-              
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {currentSkillsOptions.map((skill) => (
-                  <button
-                    key={skill}
-                    onClick={() => handleArraySelection('currentSkills', skill)}
-                    className={`p-4 rounded-xl border-2 text-center transition-all duration-300 hover:scale-105 ${
-                      questionnaire.currentSkills.includes(skill)
-                        ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-300'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-teal-300'
-                    }`}
-                  >
-                    <span className="font-medium text-sm">{skill}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 9: Project Types */}
-          {step === 9 && (
-            <div className="space-y-6">
-              <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  What type of projects do you want to build?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  This helps us recommend courses with relevant practical applications
-                </p>
-              </div>
-              
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {projectTypeOptions.map((project) => (
-                  <button
-                    key={project}
-                    onClick={() => handleArraySelection('projectType', project)}
-                    className={`p-4 rounded-xl border-2 text-center transition-all duration-300 hover:scale-105 ${
-                      questionnaire.projectType.includes(project)
-                        ? 'border-rose-500 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-rose-300'
-                    }`}
-                  >
-                    <span className="font-medium text-sm">{project}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 10: Learning Pace & Budget */}
-          {step === 10 && (
-            <div className="space-y-8">
-              <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  Final preferences
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Help us fine-tune your recommendations
-                </p>
-              </div>
-
-              {/* Learning Pace */}
-              <div>
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Learning Pace</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {learningPaceOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      onClick={() => setQuestionnaire(prev => ({ ...prev, learningPace: option.value }))}
-                      className={`p-4 rounded-xl border-2 text-left transition-all duration-300 hover:scale-105 ${
-                        questionnaire.learningPace === option.value
-                          ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                          : 'border-gray-200 dark:border-gray-700 hover:border-amber-300'
-                      }`}
-                    >
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-1">
-                        {option.label}
-                      </h5>
-                      <p className="text-gray-600 dark:text-gray-300 text-sm">
-                        {option.description}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Budget Range */}
-              <div>
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Budget Range</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {budgetOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      onClick={() => setQuestionnaire(prev => ({ ...prev, budgetRange: option.value }))}
-                      className={`p-4 rounded-xl border-2 text-left transition-all duration-300 hover:scale-105 ${
-                        questionnaire.budgetRange === option.value
-                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20'
-                          : 'border-gray-200 dark:border-gray-700 hover:border-emerald-300'
-                      }`}
-                    >
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-1">
-                        {option.label}
-                      </h5>
-                      <p className="text-gray-600 dark:text-gray-300 text-sm">
-                        {option.description}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Certifications */}
-              <div>
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Certifications</h4>
-                <button
-                  onClick={() => setQuestionnaire(prev => ({ ...prev, certificationsNeeded: !prev.certificationsNeeded }))}
-                  className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-300 hover:scale-105 ${
-                    questionnaire.certificationsNeeded
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                      : 'border-gray-200 dark:border-gray-700 hover:border-blue-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h5 className="font-semibold text-gray-900 dark:text-white mb-1">
-                        I need courses with certifications
-                      </h5>
-                      <p className="text-gray-600 dark:text-gray-300 text-sm">
-                        Prefer courses that offer certificates of completion
-                      </p>
-                    </div>
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                      questionnaire.certificationsNeeded ? 'border-blue-500 bg-blue-500' : 'border-gray-300'
-                    }`}>
-                      {questionnaire.certificationsNeeded && (
-                        <div className="w-3 h-3 bg-white rounded-full"></div>
-                      )}
-                    </div>
-                  </div>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 11: Recommendations */}
-          {step === 11 && (
             <div className="space-y-6">
               {loading ? (
                 <div className="text-center py-12">
@@ -874,7 +567,7 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
         </div>
 
         {/* Footer */}
-        {step === 11 ? (
+        {step === 6 ? (
           <div className="bg-gray-50 dark:bg-gray-800 px-8 py-4 flex items-center justify-between">
             <button
               onClick={handleClose}
@@ -896,7 +589,7 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
               </button>
             </div>
           </div>
-        ) : step < 11 && (
+        ) : step < 6 && (
           <div className="bg-gray-50 dark:bg-gray-800 px-8 py-4 flex items-center justify-between">
             <button
               onClick={() => setStep(Math.max(1, step - 1))}
@@ -908,7 +601,7 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
             </button>
             
             <div className="flex space-x-2">
-              {Array.from({ length: 10 }, (_, i) => (
+              {Array.from({ length: 5 }, (_, i) => (
                 <div
                   key={i}
                   className={`w-2 h-2 rounded-full transition-colors ${
@@ -920,10 +613,10 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
             
             <button
               onClick={() => {
-                if (step === 10) {
+                if (step === 5) {
                   generateRecommendations();
                 } else {
-                  setStep(Math.min(11, step + 1));
+                  setStep(Math.min(6, step + 1));
                 }
               }}
               disabled={
@@ -931,16 +624,11 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
                 (step === 2 && questionnaire.interests.length === 0) ||
                 (step === 3 && questionnaire.goals.length === 0) ||
                 (step === 4 && !questionnaire.timeCommitment) ||
-                (step === 5 && !questionnaire.learningStyle) ||
-                (step === 6 && !questionnaire.careerLevel) ||
-                (step === 7 && questionnaire.industryPreference.length === 0) ||
-                (step === 8 && questionnaire.currentSkills.length === 0) ||
-                (step === 9 && questionnaire.projectType.length === 0) ||
-                (step === 10 && (!questionnaire.learningPace || !questionnaire.budgetRange))
+                (step === 5 && !questionnaire.learningStyle)
               }
               className="flex items-center space-x-2 px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <span>{step === 10 ? 'Get Recommendations' : 'Next'}</span>
+              <span>{step === 5 ? 'Get Recommendations' : 'Next'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
