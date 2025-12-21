@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserStats } from '../hooks/useUserStats';
-import { Menu, X, User, LogOut, Settings, Bell, Search } from 'lucide-react';
+import { Menu, X, User, LogOut, Settings, Bell, Search, Moon, Sun } from 'lucide-react';
 import ArivomLogo from './ArivomLogo';
 
 const Navigation: React.FC = () => {
@@ -15,8 +15,23 @@ const Navigation: React.FC = () => {
   const { stats: userStats, loading: statsLoading } = useUserStats();
   const [notifications, setNotifications] = useState<{ id: string; title: string; description?: string; date?: string; read?: boolean }[]>([]);
   const [navSearch, setNavSearch] = useState('');
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem('pref_dark_mode');
+    if (saved !== null) return saved === 'true';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('pref_dark_mode', String(darkMode));
+  }, [darkMode]);
 
   const handleLogout = () => {
     logout();
@@ -128,6 +143,19 @@ const Navigation: React.FC = () => {
                 Search
               </button>
             </div>
+
+            {/* Dark Mode Toggle */}
+            <button
+              onClick={() => setDarkMode(!darkMode)}
+              className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {darkMode ? (
+                <Sun className="h-5 w-5 text-yellow-500" />
+              ) : (
+                <Moon className="h-5 w-5" />
+              )}
+            </button>
 
             {/* Notifications */}
             <div className="relative">
