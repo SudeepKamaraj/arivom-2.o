@@ -164,6 +164,25 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         setShowCompletion(true);
         updateLessonProgress(courseId, lessonId, userId || '');
         
+        // Check if all videos in the course are now completed
+        const lessonProgressKey = `progress_${userId}_${courseId}`;
+        const progressMap = JSON.parse(localStorage.getItem(lessonProgressKey) || '{}');
+        progressMap[lessonId] = true; // Mark current video as completed
+        
+        const lessons = course.lessons || course.videos || [];
+        const completedCount = lessons.reduce((acc: number, lesson: any) => {
+          const lid = lesson._id || lesson.id;
+          return acc + (progressMap[lid] ? 1 : 0);
+        }, 0);
+        
+        console.log(`Course progress: ${completedCount}/${lessons.length} videos completed`);
+        
+        // If all videos are completed, set flag for auto-opening review
+        if (completedCount === lessons.length) {
+          console.log('All videos completed! Setting courseJustCompleted flag');
+          sessionStorage.setItem('courseJustCompleted', 'true');
+        }
+        
         // Sync completion with backend
         markVideoCompleteOnBackend();
         
@@ -188,6 +207,25 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         setIsCompleted(true);
         setShowCompletion(true);
         updateLessonProgress(courseId, lessonId, userId || '');
+        
+        // Check if all videos in the course are now completed
+        const lessonProgressKey = `progress_${userId}_${courseId}`;
+        const progressMap = JSON.parse(localStorage.getItem(lessonProgressKey) || '{}');
+        progressMap[lessonId] = true; // Mark current video as completed
+        
+        const lessons = course.lessons || course.videos || [];
+        const completedCount = lessons.reduce((acc: number, lesson: any) => {
+          const lid = lesson._id || lesson.id;
+          return acc + (progressMap[lid] ? 1 : 0);
+        }, 0);
+        
+        console.log(`Course progress: ${completedCount}/${lessons.length} videos completed`);
+        
+        // If all videos are completed, set flag for auto-opening review
+        if (completedCount === lessons.length) {
+          console.log('All videos completed! Setting courseJustCompleted flag');
+          sessionStorage.setItem('courseJustCompleted', 'true');
+        }
         
         // Sync completion with backend
         markVideoCompleteOnBackend();

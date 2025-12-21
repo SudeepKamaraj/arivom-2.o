@@ -130,28 +130,18 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
         const statusData = await statusResponse.json();
         console.log('Course completion status data:', statusData);
         
-        // IMPORTANT: Only allow reviews if backend says course is fully completed
-        // This means both watching all videos AND passing the assessment
-        // We no longer rely on just progress >= 100 since that only means videos are watched
-        const isCompleted = statusData.completed || 
-                           (statusData.debug && statusData.debug.enrollment && statusData.debug.enrollment.certificateEarned);
+        // Allow reviews if user has completed all videos (progress >= 100)
+        // No longer require assessment completion
+        const isCompleted = statusData.progress >= 100;
         
-        console.log('Computed completion status:', isCompleted);
+        console.log('Computed completion status (based on videos):', isCompleted);
         
         if (!isCompleted) {
-          console.log('Course not completed according to backend, cannot review - must pass assessment');
-          
-          // Check if videos are complete but assessment isn't passed
-          if (statusData.progress >= 100) {
-            console.log('Videos are 100% complete but assessment needs to be passed before reviewing');
-          } else {
-            console.log('Videos not 100% complete, cannot review');
-          }
-          
+          console.log('Videos not completed, cannot review');
           setCanReview(false);
           return;
         } else {
-          console.log('Course is fully completed according to backend (videos + assessment)');
+          console.log('All videos completed, user can review');
         }
       } else {
         const errorText = await statusResponse.text();
@@ -228,16 +218,29 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
     checkCanReview();
   }, [user, reviews]); // Check after reviews are loaded
 
-  // Check if assessment was just completed
+  // Check if course was just completed (all videos watched)
   useEffect(() => {
+    const courseCompleted = sessionStorage.getItem('courseJustCompleted');
     const assessmentCompleted = sessionStorage.getItem('assessmentJustCompleted');
-    if (assessmentCompleted === 'true') {
+    
+    if (courseCompleted === 'true' || assessmentCompleted === 'true') {
       setJustCompletedAssessment(true);
-      // Remove the flag so it doesn't show again
+      // Remove the flags so they don't show again
+      sessionStorage.removeItem('courseJustCompleted');
       sessionStorage.removeItem('assessmentJustCompleted');
-      // Recheck review eligibility since assessment was just completed
+      
+      // Recheck review eligibility and auto-open review form
       setTimeout(() => {
         checkCanReview();
+        // Auto-open the review form after a short delay
+        setTimeout(() => {
+          setShowReviewForm(true);
+          // Scroll to review section
+          const reviewSection = document.getElementById('review-section');
+          if (reviewSection) {
+            reviewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 500);
       }, 1000);
     }
   }, []);
@@ -405,7 +408,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
   };
 
   return (
-    <div className="space-y-6">
+    <div id="review-section" className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
@@ -479,21 +482,11 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
                 <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
                   <p className="text-blue-800 font-medium flex items-center">
                     <MessageSquare className="w-5 h-5 text-blue-600 mr-2" />
-                    Course Assessment Required
+                    Complete All Videos
                   </p>
                   <p className="text-sm text-blue-700 mt-2">
-                    Complete all videos and pass the course assessment to unlock the review feature.
+                    Watch all course videos to unlock the review feature.
                   </p>
-                  <button
-                    onClick={() => {
-                      // Navigate back to course to complete assessment
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="mt-3 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors inline-flex items-center space-x-2"
-                  >
-                    <ArrowUp className="w-4 h-4" />
-                    <span>Go to Assessment</span>
-                  </button>
                 </div>
               )}
             </div>
