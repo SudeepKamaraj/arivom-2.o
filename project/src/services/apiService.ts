@@ -48,13 +48,22 @@ class ApiService {
   // Set authentication token
   setToken(token: string) {
     this.token = token;
-    localStorage.setItem('authToken', token);
+    try {
+      localStorage.setItem('authToken', token);
+    } catch (error) {
+      console.error('Error saving token to localStorage:', error);
+    }
   }
 
   // Get authentication token
   getToken(): string | null {
     if (!this.token) {
-      this.token = localStorage.getItem('authToken');
+      try {
+        this.token = localStorage.getItem('authToken');
+      } catch (error) {
+        console.error('Error reading token from localStorage:', error);
+        return null;
+      }
     }
     return this.token;
   }
@@ -62,7 +71,11 @@ class ApiService {
   // Clear authentication token
   clearToken() {
     this.token = null;
-    localStorage.removeItem('authToken');
+    try {
+      localStorage.removeItem('authToken');
+    } catch (error) {
+      console.error('Error removing token from localStorage:', error);
+    }
   }
 
   // Get headers for authenticated requests

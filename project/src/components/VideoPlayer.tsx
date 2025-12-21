@@ -83,7 +83,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Get correct IDs
   const courseId = course._id || course.id;
   const lessonId = lesson._id || lesson.id;
-  const userId = user?.id || user?._id;
+  const userId = user?.id || (user as any)?._id;
 
   // Debug user and lesson IDs
   console.log('VideoPlayer Debug:', {
@@ -98,9 +98,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Build URL preference: DB lesson URL -> custom override -> course preview
   const customUrl = (typeof window !== 'undefined') ? localStorage.getItem(`custom_video_url_${lessonId}`) : null;
   const videoUrl = lesson?.url || lesson?.videoUrl || customUrl || course.previewVideoUrl;
-  
-  // Check if it's a Cloudinary embed URL
-  const isCloudinaryEmbed = videoUrl?.includes('player.cloudinary.com/embed');
   
   // Extract cloudinary details from embed URL if needed
   const getCloudinaryVideoUrl = (url: string) => {

@@ -19,10 +19,10 @@ import CloudinaryVideoTest from './components/CloudinaryVideoTest';
 import Profile from './components/Profile.tsx';
 import Settings from './components/Settings.tsx';
 import AchievementsPage from './components/AchievementsPage';
-import PaymentDebugger from './components/PaymentDebugger';
 import CheckoutPage from './components/CheckoutPage';
 import AuthenticationFlow from './components/AuthenticationFlow';
 import ChatBot from './components/ChatBot';
+import ErrorBoundary from './components/ErrorBoundary';
 import { API_BASE_URL } from './config/api';
 
 // Course wrapper component to handle slug-to-course resolution
@@ -102,11 +102,6 @@ function CourseWrapper({ children }: { children: (course: any) => React.ReactNod
 function AppContent() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-
-  // Helper function to generate course slug
-  const getCourseSlug = (course: any) => {
-    return (course._id || course.id) || course.title.toLowerCase().replace(/[^a-z0-9]/g, '-');
-  };
 
   if (loading) {
     return <LoadingSpinner />;
@@ -288,13 +283,15 @@ function AppContent() {
 
 function App() {
   return (
-    <AuthProvider>
-      <CourseProvider>
-        <Router>
-          <AppContent />
-        </Router>
-      </CourseProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <CourseProvider>
+          <Router>
+            <AppContent />
+          </Router>
+        </CourseProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

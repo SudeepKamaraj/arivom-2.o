@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Star, Filter, SortAsc, MessageSquare, CheckCircle, ArrowUp } from 'lucide-react';
+import { Star, Filter, SortAsc, MessageSquare, CheckCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import ReviewCard from './ReviewCard';
 import ReviewForm from './ReviewForm';
@@ -30,7 +30,7 @@ interface ReviewSectionProps {
   courseTitle: string;
 }
 
-const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) => {
+const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle: _courseTitle }) => {
   const { user } = useAuth();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [ratingData, setRatingData] = useState({
@@ -182,7 +182,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
     }
   };
 
-  const triggerCourseCompletion = async () => {
+  const _triggerCourseCompletion = async () => {
     try {
       const token = localStorage.getItem('authToken');
       if (!token) return;
@@ -212,6 +212,9 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
   useEffect(() => {
     fetchReviews();
     fetchRatingData();
+    checkCanReview();
+    // Keeping function for potential future use
+    void _triggerCourseCompletion;
   }, [courseId]);
 
   useEffect(() => {

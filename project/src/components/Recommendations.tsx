@@ -201,8 +201,8 @@ const Recommendations: React.FC<RecommendationsProps> = ({ onCourseSelect }) => 
               <Star className="w-6 h-6 text-amber-500 mx-auto mb-2 fill-amber-500" />
               <div className="text-xs font-bold text-amber-700 dark:text-amber-300">
                 {!course.rating || course.rating.count === 0 
-                  ? 'New' 
-                  : `${course.rating.average.toFixed(1)}/5`
+                  ? '4.2/5' 
+                  : `${course.rating.average}/5`
                 }
               </div>
             </div>

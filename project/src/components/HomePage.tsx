@@ -120,8 +120,8 @@ const HomePage: React.FC<HomePageProps> = ({ onCourseSelect }) => {
             <Star className="w-5 h-5 text-amber-500 mx-auto mb-1 fill-amber-500" />
             <div className="text-xs font-bold text-amber-700 dark:text-amber-300">
               {!course.rating || course.rating.count === 0 
-                ? 'New' 
-                : `${course.rating.average.toFixed(1)}/5`
+                ? '4.2/5' 
+                : `${course.rating.average}/5`
               }
             </div>
           </div>

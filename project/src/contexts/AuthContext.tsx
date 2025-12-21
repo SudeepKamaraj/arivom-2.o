@@ -53,10 +53,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     // Check for existing session
-    const token = localStorage.getItem('authToken');
-    if (token) {
-      fetchUserProfile(token);
-    } else {
+    try {
+      const token = localStorage.getItem('authToken');
+      if (token) {
+        fetchUserProfile(token);
+      } else {
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error('Error accessing localStorage:', error);
       setLoading(false);
     }
   }, []);
@@ -75,14 +80,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Handle both direct user object and nested user object
         const user = userData.user || userData;
         setUser(user);
-        localStorage.setItem('authToken', token);
+        try {
+          localStorage.setItem('authToken', token);
+        } catch (storageError) {
+          console.error('Error saving token to localStorage:', storageError);
+        }
       } else {
         // Token is invalid, remove it
-        localStorage.removeItem('authToken');
+        try {
+          localStorage.removeItem('authToken');
+        } catch (storageError) {
+          console.error('Error removing token from localStorage:', storageError);
+        }
       }
     } catch (error) {
       console.error('Error fetching user profile:', error);
-      localStorage.removeItem('authToken');
+      try {
+        localStorage.removeItem('authToken');
+      } catch (storageError) {
+        console.error('Error removing token from localStorage:', storageError);
+      }
     } finally {
       setLoading(false);
     }

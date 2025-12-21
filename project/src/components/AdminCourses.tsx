@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { coursesApi, uploadsApi } from '../services/apiService';
 import { Plus, Trash2, Save, XCircle, FileText, Award, Users, BookOpen, TrendingUp, DollarSign, BarChart3, Settings, Home, PlusCircle, Edit, Search, ArrowUpRight, Clock, LogOut, User, Crown } from 'lucide-react';
-import { API_BASE_URL } from '../config/api';
 
 const levels = ['Beginner', 'Intermediate', 'Advanced'];
 
@@ -17,7 +16,6 @@ const AdminCourses: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterLevel, setFilterLevel] = useState('all');
   const [filterPublished, setFilterPublished] = useState('all');
-  const [revenueStats, setRevenueStats] = useState<any>(null);
   const [form, setForm] = useState<any>({
     title: '',
     description: '',
@@ -52,21 +50,10 @@ const AdminCourses: React.FC = () => {
       try {
         const list = await coursesApi.list();
         setCourses(list || []);
-        
-        // Fetch revenue stats from payments API
-        const response = await fetch(`${API_BASE_URL}/payments/admin/stats`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setRevenueStats(data);
-        }
       } finally { setLoading(false); }
     };
     load();
-  }, [token]);
+  }, []);
 
   if (!user || (user.role !== 'admin' && user.role !== 'instructor')) {
     return (
@@ -286,7 +273,7 @@ const AdminCourses: React.FC = () => {
     draftCourses: courses.filter(c => !c.isPublished).length,
     totalVideos: courses.reduce((acc, c) => acc + (c.videos?.length || 0), 0),
     totalStudents: courses.reduce((acc, c) => acc + (c.students || 0), 0),
-    totalRevenue: revenueStats?.totalRevenue || 0
+    totalRevenue: courses.reduce((acc, c) => acc + ((c.price || 0) * (c.students || 0)), 0)
   };
 
   return (

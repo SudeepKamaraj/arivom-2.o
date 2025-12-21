@@ -311,52 +311,6 @@ router.post('/payment-failed', auth, async (req, res) => {
   }
 });
 
-// Admin: Get overall payment statistics
-router.get('/admin/stats', auth, async (req, res) => {
-  try {
-    // Check if user is admin
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Admin access required' });
-    }
-
-    const stats = await Payment.aggregate([
-      {
-        $group: {
-          _id: '$status',
-          count: { $sum: 1 },
-          totalAmount: { $sum: '$amount' }
-        }
-      }
-    ]);
-
-    const result = {
-      totalPayments: 0,
-      successfulPayments: 0,
-      failedPayments: 0,
-      pendingPayments: 0,
-      totalRevenue: 0
-    };
-
-    stats.forEach(stat => {
-      result.totalPayments += stat.count;
-      if (stat._id === 'paid') {
-        result.successfulPayments = stat.count;
-        result.totalRevenue = stat.totalAmount;
-      } else if (stat._id === 'failed') {
-        result.failedPayments = stat.count;
-      } else if (stat._id === 'pending') {
-        result.pendingPayments = stat.count;
-      }
-    });
-
-    res.json(result);
-
-  } catch (error) {
-    console.error('Error fetching payment stats:', error);
-    res.status(500).json({ message: 'Failed to fetch payment statistics' });
-  }
-});
-
 // Admin: Get course payment statistics
 router.get('/admin/course-stats/:courseId', auth, async (req, res) => {
   try {
