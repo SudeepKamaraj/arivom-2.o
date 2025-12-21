@@ -493,7 +493,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({
                           ? `${course.rating.average.toFixed(1)}/5 (${course.rating.count} reviews)`
                           : typeof course.rating === 'number' && course.rating > 0
                           ? `${course.rating.toFixed(1)}/5`
-                          : '4.2/5 (5 reviews)'
+                          : 'No reviews yet'
                         }
                       </div>
                     </div>
