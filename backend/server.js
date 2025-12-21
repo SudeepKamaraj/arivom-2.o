@@ -19,6 +19,7 @@ const corsOrigins = process.env.NODE_ENV === 'production'
       'https://arivom-frontend.onrender.com',
       'https://arivom.netlify.app',
       'https://arivom.vercel.app',
+      'https://arivom-2-o-aahk.vercel.app',
       'http://localhost:5173', 
       'http://localhost:5174', 
       'http://localhost:5175', 
