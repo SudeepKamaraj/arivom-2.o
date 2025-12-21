@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ArrowLeft, CreditCard, Shield, Lock, Check, Loader2, AlertCircle } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
 declare global {
   interface Window {
@@ -58,7 +59,7 @@ const CheckoutPage: React.FC = () => {
   const fetchCourse = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:5001/api/courses/${courseId}`);
+      const response = await fetch(`${API_BASE_URL}/courses/${courseId}`);
       
       if (!response.ok) {
         throw new Error('Course not found');
@@ -80,7 +81,7 @@ const CheckoutPage: React.FC = () => {
       const token = localStorage.getItem('authToken');
       if (!token) return;
 
-      const response = await fetch(`http://localhost:5001/api/payments/status/${courseId}`, {
+      const response = await fetch(`${API_BASE_URL}/payments/status/${courseId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -126,7 +127,7 @@ const CheckoutPage: React.FC = () => {
 
       console.log('Creating payment order for course:', course._id);
       
-      const orderResponse = await fetch('http://localhost:5001/api/payments/create-order', {
+      const orderResponse = await fetch(`${API_BASE_URL}/payments/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -190,7 +191,7 @@ const CheckoutPage: React.FC = () => {
       console.log('Verifying payment:', paymentData);
       
       const token = localStorage.getItem('authToken');
-      const response = await fetch('http://localhost:5001/api/payments/verify-payment', {
+      const response = await fetch(`${API_BASE_URL}/payments/verify-payment`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

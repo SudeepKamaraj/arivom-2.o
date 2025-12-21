@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, BookOpen, CheckCircle, Clock, TrendingUp, Award, Zap, Target, ArrowRight } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
 interface Recommendation {
   courseId: string;
@@ -45,7 +46,7 @@ const SmartRecommendations: React.FC<SmartRecommendationsProps> = ({
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5001/api/time-recommendations/smart-recommendations', {
+      const response = await fetch(`${API_BASE_URL}/time-recommendations/smart-recommendations`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

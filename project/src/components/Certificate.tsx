@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Award, Download, ArrowLeft, Calendar, Star, Share2, CheckCircle } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
 interface CertificateProps {
   course: any;
@@ -50,7 +51,7 @@ const Certificate: React.FC<CertificateProps> = ({ course, onBack }) => {
       // Try to fetch actual completion data
       if (token && courseId) {
         try {
-          const statusResponse = await fetch(`http://localhost:5001/api/courses/${courseId}/status`, {
+          const statusResponse = await fetch(`${API_BASE_URL}/courses/${courseId}/status`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -124,7 +125,7 @@ const Certificate: React.FC<CertificateProps> = ({ course, onBack }) => {
   const saveCertificateToDatabase = async (data: CertificateData) => {
     try {
       const token = localStorage.getItem('authToken');
-      const response = await fetch('http://localhost:5001/api/certificates', {
+      const response = await fetch(`${API_BASE_URL}/certificates`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

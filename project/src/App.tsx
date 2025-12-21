@@ -23,6 +23,7 @@ import PaymentDebugger from './components/PaymentDebugger';
 import CheckoutPage from './components/CheckoutPage';
 import AuthenticationFlow from './components/AuthenticationFlow';
 import ChatBot from './components/ChatBot';
+import { API_BASE_URL } from './config/api';
 
 // Course wrapper component to handle slug-to-course resolution
 function CourseWrapper({ children }: { children: (course: any) => React.ReactNode }) {
@@ -52,13 +53,13 @@ function CourseWrapper({ children }: { children: (course: any) => React.ReactNod
           }
 
           // Try by courseSlug (could be MongoDB ObjectId or slug)
-          let response = await fetch(`http://localhost:5001/api/courses/${courseSlug}`, {
+          let response = await fetch(`${API_BASE_URL}/courses/${courseSlug}`, {
             headers
           });
 
           // If that fails, try the slug endpoint
           if (!response.ok) {
-            response = await fetch(`http://localhost:5001/api/courses/slug/${courseSlug}`, {
+            response = await fetch(`${API_BASE_URL}/courses/slug/${courseSlug}`, {
               headers
             });
           }

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import LandingPage from './LandingPage';
 import OtpVerificationPage from './OtpVerificationPage';
 import SkillsInterestsSelection from './SkillsInterestsSelection';
+import { API_BASE_URL } from '../config/api';
 
 type AuthStep = 'landing' | 'otp-verification' | 'skills-interests';
 
@@ -68,7 +69,7 @@ export default function AuthenticationFlow() {
     try {
       // Save skills and interests to user profile
       const token = localStorage.getItem('authToken');
-      const response = await fetch('http://localhost:5001/api/users/profile/skills-interests', {
+      const response = await fetch(`${API_BASE_URL}/users/profile/skills-interests`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

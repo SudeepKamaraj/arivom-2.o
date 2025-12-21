@@ -5,6 +5,7 @@ import { BookOpen, Clock, Award, TrendingUp, Search, Filter, Play, CheckCircle, 
 import paymentService from '../services/paymentService';
 import TimeAvailabilitySelector from './TimeAvailabilitySelector';
 import SmartRecommendations from './SmartRecommendations';
+import { API_BASE_URL } from '../config/api';
 
 interface DashboardProps {
   onCourseSelect?: (course: Course) => void;
@@ -129,7 +130,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onCourseSelect, onViewCertificate
         for (const course of courses) {
           const courseId = (course as any)._id || course.id;
           try {
-            const response = await fetch(`http://localhost:5001/api/courses/${courseId}/status`, {
+            const response = await fetch(`${API_BASE_URL}/courses/${courseId}/status`, {
               headers: {
                 'Authorization': `Bearer ${token}`
               }

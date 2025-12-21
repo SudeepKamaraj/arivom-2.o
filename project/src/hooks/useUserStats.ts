@@ -1,6 +1,7 @@
 // Hook to fetch user progress and statistics
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_BASE_URL } from '../config/api';
 
 interface UserStats {
   totalCourses: number;
@@ -51,7 +52,7 @@ export const useUserStats = () => {
         const token = localStorage.getItem('authToken');
         
         // Fetch user courses and progress
-        const coursesResponse = await fetch('http://localhost:5001/api/courses', {
+        const coursesResponse = await fetch(`${API_BASE_URL}/courses`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }

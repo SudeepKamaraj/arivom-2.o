@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCourses } from '../contexts/CourseContext';
 import { TrendingUp, Star, Clock, Users, BookOpen, Target, Brain, Sparkles, Award, ArrowRight, Play, Lightbulb, Rocket, Search } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
 interface RecommendationsProps {
   onCourseSelect: (course: any) => void;
@@ -27,7 +28,7 @@ const Recommendations: React.FC<RecommendationsProps> = ({ onCourseSelect }) => 
         const token = localStorage.getItem('authToken');
         
         // Fetch personalized recommendations
-        const personalizedResponse = await fetch('http://localhost:5001/api/recommendations', {
+        const personalizedResponse = await fetch(`${API_BASE_URL}/recommendations`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -41,7 +42,7 @@ const Recommendations: React.FC<RecommendationsProps> = ({ onCourseSelect }) => 
         }
         
         // Fetch questionnaire-based recommendations
-        const questionnaireResponse = await fetch('http://localhost:5001/api/recommendations/questionnaire', {
+        const questionnaireResponse = await fetch(`${API_BASE_URL}/recommendations/questionnaire`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -55,7 +56,7 @@ const Recommendations: React.FC<RecommendationsProps> = ({ onCourseSelect }) => 
         }
         
         // Fetch trending courses
-        const trendingResponse = await fetch('http://localhost:5001/api/recommendations/trending');
+        const trendingResponse = await fetch(`${API_BASE_URL}/recommendations/trending`);
         if (trendingResponse.ok) {
           const trendingData = await trendingResponse.json();
           setTrendingCourses(trendingData.trending || []);

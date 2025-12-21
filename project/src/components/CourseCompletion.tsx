@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useCourses } from '../contexts/CourseContext';
 import { ArrowLeft, Award, CheckCircle } from 'lucide-react';
 import CourseCompletionModal from './CourseCompletionModal';
+import { API_BASE_URL } from '../config/api';
 
 interface CourseCompletionProps {
   course: any;
@@ -31,7 +32,7 @@ const CourseCompletion: React.FC<CourseCompletionProps> = ({ course, onBack }) =
       }
 
       // Call backend to mark course as completed
-      const response = await fetch(`http://localhost:5001/api/courses/${courseId}/complete`, {
+      const response = await fetch(`${API_BASE_URL}/courses/${courseId}/complete`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

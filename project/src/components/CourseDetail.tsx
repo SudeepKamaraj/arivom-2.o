@@ -5,6 +5,7 @@ import { useCourses } from '../contexts/CourseContext';
 import { ArrowLeft, Clock, Users, Star, Award, Play, CheckCircle, Lock, CreditCard, DollarSign } from 'lucide-react';
 import ReviewSection from './ReviewSection';
 import PaymentModal from './PaymentModal';
+import { API_BASE_URL } from '../config/api';
 
 
 import paymentService from '../services/paymentService';
@@ -92,7 +93,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({
         if (status.isFree && !status.isEnrolled) {
           console.log('Auto-enrolling user in free course...');
           try {
-            const enrollResponse = await fetch(`http://localhost:5001/api/courses/${courseId}/enroll`, {
+            const enrollResponse = await fetch(`${API_BASE_URL}/courses/${courseId}/enroll`, {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
@@ -121,7 +122,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({
         if (hasAccess) {
           const token = localStorage.getItem('authToken');
           if (token) {
-            const response = await fetch(`http://localhost:5001/api/courses/${courseId}/status`, {
+            const response = await fetch(`${API_BASE_URL}/courses/${courseId}/status`, {
               headers: {
                 'Authorization': `Bearer ${token}`
               }
@@ -191,7 +192,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({
           
           if (token) {
             try {
-              const response = await fetch(`http://localhost:5001/api/courses/${courseId}/status`, {
+              const response = await fetch(`${API_BASE_URL}/courses/${courseId}/status`, {
                 headers: {
                   'Authorization': `Bearer ${token}`
                 }
@@ -279,7 +280,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({
         const token = localStorage.getItem('authToken');
         if (token) {
           const courseId = (course as any)._id || course.id;
-          const response = await fetch(`http://localhost:5001/api/assessments/results/course/${courseId}`, {
+          const response = await fetch(`${API_BASE_URL}/assessments/results/course/${courseId}`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }

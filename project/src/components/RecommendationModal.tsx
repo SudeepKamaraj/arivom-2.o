@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, ArrowRight, ArrowLeft, Brain, BookOpen, Star, Clock, Sparkles } from 'lucide-react';
 import { Course } from '../contexts/CourseContext';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../config/api';
 
 interface RecommendationModalProps {
   isOpen: boolean;
@@ -284,7 +285,7 @@ const RecommendationModal: React.FC<RecommendationModalProps> = ({
     try {
       const token = localStorage.getItem('authToken');
       if (token) {
-        const response = await fetch('http://localhost:5001/api/recommendations/save-questionnaire', {
+        const response = await fetch(`${API_BASE_URL}/recommendations/save-questionnaire`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

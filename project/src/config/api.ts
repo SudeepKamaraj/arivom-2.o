@@ -1,5 +1,18 @@
+// Get the base API URL from environment variable or use localhost as fallback
+const getBaseUrl = () => {
+  // For production, use the environment variable
+  if (import.meta.env.VITE_API_BASE_URL) {
+    return import.meta.env.VITE_API_BASE_URL;
+  }
+  
+  // For development, use localhost
+  return 'http://localhost:5001/api';
+};
+
+export const API_BASE_URL = getBaseUrl();
+
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api',
+  BASE_URL: API_BASE_URL,
   ENDPOINTS: {
     AUTH: {
       LOGIN: '/auth/login',
@@ -35,5 +48,14 @@ export const API_CONFIG = {
 };
 
 export const getApiUrl = (endpoint: string): string => {
-  return `${API_CONFIG.BASE_URL}${endpoint}`;
+  // Remove leading slash if present to avoid double slashes
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return `${API_BASE_URL}${cleanEndpoint}`;
+};
+
+// Helper to get full API URL (without /api suffix for some endpoints)
+export const getFullApiUrl = (path: string): string => {
+  const baseUrl = API_BASE_URL.replace('/api', '');
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${cleanPath}`;
 };

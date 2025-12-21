@@ -4,6 +4,7 @@ import { useCourses } from '../contexts/CourseContext';
 import { ArrowLeft, Clock, CheckCircle, XCircle, Award, Save, AlertCircle, Star } from 'lucide-react';
 import CourseCompletionModal from './CourseCompletionModal';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../config/api';
 
 interface AssessmentProps {
   course: any;
@@ -172,7 +173,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
       const courseId = course?._id || course?.id;
       if (!courseId) return;
 
-      const response = await fetch(`http://localhost:5001/api/assessments/progress/${courseId}`, {
+      const response = await fetch(`${API_BASE_URL}/assessments/progress/${courseId}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -198,7 +199,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
       const courseId = course?._id || course?.id;
       if (!courseId) return;
 
-      await fetch(`http://localhost:5001/api/assessments/progress/${courseId}`, {
+      await fetch(`${API_BASE_URL}/assessments/progress/${courseId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -264,7 +265,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
           try {
             const token = localStorage.getItem('authToken');
             if (token) {
-              const completeResponse = await fetch(`http://localhost:5001/api/courses/${courseId}/complete`, {
+              const completeResponse = await fetch(`${API_BASE_URL}/courses/${courseId}/complete`, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -284,7 +285,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
                 
                 // Check for achievements for passing assessment
                 try {
-                  await fetch('http://localhost:5001/api/achievements/check', {
+                  await fetch(`${API_BASE_URL}/achievements/check`, {
                     method: 'POST',
                     headers: {
                       'Content-Type': 'application/json',
@@ -297,7 +298,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
                   });
                   
                   // Also check for course completion achievements 
-                  await fetch('http://localhost:5001/api/achievements/check', {
+                  await fetch(`${API_BASE_URL}/achievements/check`, {
                     method: 'POST',
                     headers: {
                       'Content-Type': 'application/json',
@@ -359,7 +360,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
       const courseId = course?._id || course?.id;
       if (!courseId) return;
 
-      await fetch('http://localhost:5001/api/assessments/result', {
+      await fetch(`${API_BASE_URL}/assessments/result`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -387,7 +388,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
       const courseId = course?._id || course?.id;
       if (!courseId) return;
 
-      await fetch('http://localhost:5001/api/certificates', {
+      await fetch(`${API_BASE_URL}/certificates`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -422,7 +423,7 @@ const Assessment: React.FC<AssessmentProps> = ({ course, onComplete, onBack }) =
       const courseId = course?._id || course?.id;
       if (!courseId) return;
 
-      await fetch(`http://localhost:5001/api/assessments/progress/${courseId}`, {
+      await fetch(`${API_BASE_URL}/assessments/progress/${courseId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import paymentService from '../services/paymentService';
+import { API_BASE_URL } from '../config/api';
 
 const PaymentDebugger: React.FC = () => {
   const { user } = useAuth();
@@ -14,7 +15,7 @@ const PaymentDebugger: React.FC = () => {
 
   const fetchCourses = async () => {
     try {
-      const response = await fetch('http://localhost:5001/api/courses');
+      const response = await fetch(`${API_BASE_URL}/courses`);
       const data = await response.json();
       setCourses(data.filter((course: any) => course.price > 0));
     } catch (error) {

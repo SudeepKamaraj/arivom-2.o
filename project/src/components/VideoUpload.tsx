@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Upload, Video, CheckCircle, AlertCircle, Loader, X } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
 interface VideoUploadProps {
   courseId?: string;
@@ -81,7 +82,7 @@ const VideoUpload: React.FC<VideoUploadProps> = ({ courseId, lessonId, onUploadC
         setUploading(false);
       });
 
-      xhr.open('POST', 'http://localhost:5001/api/cloudinary/upload-video');
+      xhr.open('POST', `${API_BASE_URL}/cloudinary/upload-video`);
       xhr.setRequestHeader('Authorization', `Bearer ${token}`);
       xhr.send(formData);
 

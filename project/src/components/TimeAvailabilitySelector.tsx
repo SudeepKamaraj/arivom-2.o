@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Clock } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
 interface TimeAvailabilitySelectorProps {
   onTimeChange?: (time: number) => void;
@@ -18,7 +19,7 @@ const TimeAvailabilitySelector: React.FC<TimeAvailabilitySelectorProps> = ({ onT
   const fetchTimePreference = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5001/api/time-recommendations/time-preference', {
+      const response = await fetch(`${API_BASE_URL}/time-recommendations/time-preference`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -65,7 +66,7 @@ const TimeAvailabilitySelector: React.FC<TimeAvailabilitySelectorProps> = ({ onT
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5001/api/time-recommendations/time-preference', {
+      const response = await fetch(`${API_BASE_URL}/time-recommendations/time-preference`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

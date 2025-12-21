@@ -3,6 +3,7 @@ import { Star, Filter, SortAsc, MessageSquare, CheckCircle, ArrowUp } from 'luci
 import { useAuth } from '../contexts/AuthContext';
 import ReviewCard from './ReviewCard';
 import ReviewForm from './ReviewForm';
+import { API_BASE_URL } from '../config/api';
 
 interface Review {
   _id: string;
@@ -60,7 +61,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
         params.append('rating', rating.toString());
       }
 
-      const response = await fetch(`http://localhost:5001/api/reviews/course/${courseId}?${params}`);
+      const response = await fetch(`${API_BASE_URL}/reviews/course/${courseId}?${params}`);
       const data = await response.json();
 
       if (response.ok) {
@@ -86,7 +87,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
 
   const fetchRatingData = async () => {
     try {
-      const response = await fetch(`http://localhost:5001/api/reviews/course/${courseId}/rating`);
+      const response = await fetch(`${API_BASE_URL}/reviews/course/${courseId}/rating`);
       const data = await response.json();
       setRatingData(data);
     } catch (error) {
@@ -117,7 +118,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
       console.log('Fetching course status for courseId:', courseId);
 
       // Check if user has completed the course
-      const statusResponse = await fetch(`http://localhost:5001/api/courses/${courseId}/status`, {
+      const statusResponse = await fetch(`${API_BASE_URL}/courses/${courseId}/status`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -198,7 +199,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
 
       console.log('Triggering course completion for courseId:', courseId);
       
-      const response = await fetch(`http://localhost:5001/api/courses/${courseId}/complete`, {
+      const response = await fetch(`${API_BASE_URL}/courses/${courseId}/complete`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -248,7 +249,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
       
       console.log('Submitting review:', { courseId, ...reviewData });
       
-      const response = await fetch('http://localhost:5001/api/reviews', {
+      const response = await fetch(`${API_BASE_URL}/reviews`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -271,7 +272,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
         
         // Check for achievements for submitting a review
         try {
-          await fetch('http://localhost:5001/api/achievements/check', {
+          await fetch(`${API_BASE_URL}/achievements/check`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -317,7 +318,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
   const handleMarkHelpful = async (reviewId: string) => {
     try {
       const token = localStorage.getItem('authToken');
-      const response = await fetch(`http://localhost:5001/api/reviews/${reviewId}/helpful`, {
+      const response = await fetch(`${API_BASE_URL}/reviews/${reviewId}/helpful`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -335,7 +336,7 @@ const ReviewSection: React.FC<ReviewSectionProps> = ({ courseId, courseTitle }) 
   const handleReportReview = async (reviewId: string, reason: string) => {
     try {
       const token = localStorage.getItem('authToken');
-      const response = await fetch(`http://localhost:5001/api/reviews/${reviewId}/report`, {
+      const response = await fetch(`${API_BASE_URL}/reviews/${reviewId}/report`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
