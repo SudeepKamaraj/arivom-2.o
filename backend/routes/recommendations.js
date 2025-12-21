@@ -5,172 +5,321 @@ const User = require('../models/User');
 
 const router = express.Router();
 
-// Get personalized course recommendations based on user skills and interests
+// Get personalized course recommendations based on hybrid approach
+// Combines: user profile, interests, past learning behavior, and collaborative filtering
 router.get('/', auth, async (req, res) => {
   try {
     const userId = req.user._id;
     const { limit = 10, category, level } = req.query;
     
-    // Get user profile with skills and interests
-    const user = await User.findById(userId);
+    // Get user profile with full details
+    const user = await User.findById(userId)
+      .populate('enrolledCourses.course')
+      .populate('completedCourses');
+    
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
     
-    // Get user's enrolled courses to avoid recommending already enrolled courses
+    // Get user's enrolled and completed courses
     const enrolledCourses = await Course.find({
       'enrolledStudents.student': userId
-    }).select('_id');
+    }).select('_id category skills level');
     
     const enrolledCourseIds = enrolledCourses.map(course => course._id.toString());
+    
+    // Get courses completed by similar users (collaborative filtering)
+    const similarUsers = await User.find({
+      _id: { $ne: userId },
+      $or: [
+        { interests: { $in: user.interests || [] } },
+        { skills: { $in: user.skills || [] } },
+        { experienceLevel: user.experienceLevel }
+      ]
+    }).limit(50).select('enrolledCourses completedCourses');
+    
+    const collaborativeCourseIds = new Map();
+    similarUsers.forEach(similarUser => {
+      if (similarUser.enrolledCourses) {
+        similarUser.enrolledCourses.forEach(enrollment => {
+          const courseId = enrollment.course?.toString();
+          if (courseId && !enrolledCourseIds.includes(courseId)) {
+            collaborativeCourseIds.set(courseId, (collaborativeCourseIds.get(courseId) || 0) + 1);
+          }
+        });
+      }
+    });
     
     // Build recommendation query
     let query = { 
       isPublished: true,
-      _id: { $nin: enrolledCourseIds } // Exclude already enrolled courses
+      _id: { $nin: enrolledCourseIds }
     };
     
-    // Apply filters if provided
     if (category) query.category = category;
     if (level) query.level = level;
     
     // Get all available courses
-    let courses = await Course.find(query);
+    let courses = await Course.find(query).populate('reviews');
     
-    // Calculate recommendation scores based on user profile
+    // Extract user's learning patterns from past behavior
+    const userCategories = new Set();
+    const userSkillsSet = new Set(user.skills || []);
+    const userInterestsSet = new Set(user.interests || []);
+    
+    enrolledCourses.forEach(course => {
+      if (course.category) userCategories.add(course.category);
+      (course.skills || []).forEach(skill => userSkillsSet.add(skill));
+    });
+    
+    // Enhanced recommendation scoring with hybrid approach
     const recommendedCourses = courses.map(course => {
       let score = 0;
       const reasons = [];
+      const metadata = {
+        contentScore: 0,
+        collaborativeScore: 0,
+        behaviorScore: 0,
+        popularityScore: 0
+      };
       
-      // Check if user has completed similar courses (negative scoring to avoid duplicates)
-      if (user.completedCourses && user.completedCourses.length > 0) {
-        const similarCompleted = user.completedCourses.filter(completed => 
-          course.title?.toLowerCase().includes(completed.toLowerCase()) ||
-          completed.toLowerCase().includes(course.title?.toLowerCase()) ||
-          course.category?.toLowerCase().includes(completed.toLowerCase())
-        );
-        
-        if (similarCompleted.length > 0) {
-          score -= 20; // Reduce score for similar completed courses
-          reasons.push(`Similar to completed: ${similarCompleted[0]}`);
-        }
-      }
+      // ===== 1. CONTENT-BASED FILTERING (50% weight) =====
       
-      // Score based on user skills (40% weight)
+      // Skill matching (20% weight)
       if (user.skills && user.skills.length > 0) {
         const skillMatches = user.skills.filter(userSkill => 
           course.skills?.some(courseSkill => 
             courseSkill.toLowerCase().includes(userSkill.toLowerCase()) ||
             userSkill.toLowerCase().includes(courseSkill.toLowerCase())
-          ) ||
-          course.category?.toLowerCase().includes(userSkill.toLowerCase()) ||
-          course.title?.toLowerCase().includes(userSkill.toLowerCase())
+          )
         );
         
         if (skillMatches.length > 0) {
-          score += (skillMatches.length / user.skills.length) * 40;
-          reasons.push(`Matches ${skillMatches.length} of your skills`);
+          const skillScore = (skillMatches.length / user.skills.length) * 20;
+          score += skillScore;
+          metadata.contentScore += skillScore;
+          reasons.push(`Matches ${skillMatches.length} of your skills: ${skillMatches.slice(0, 2).join(', ')}`);
         }
       }
       
-      // Score based on user interests (30% weight)
+      // Interest matching (15% weight)
       if (user.interests && user.interests.length > 0) {
-        const interestMatches = user.interests.filter(userInterest => 
-          course.category?.toLowerCase().includes(userInterest.toLowerCase()) ||
-          course.title?.toLowerCase().includes(userInterest.toLowerCase()) ||
-          course.description?.toLowerCase().includes(userInterest.toLowerCase())
+        const interestMatches = user.interests.filter(interest => 
+          course.category?.toLowerCase().includes(interest.toLowerCase()) ||
+          course.title?.toLowerCase().includes(interest.toLowerCase()) ||
+          course.description?.toLowerCase().includes(interest.toLowerCase()) ||
+          course.skills?.some(skill => skill.toLowerCase().includes(interest.toLowerCase()))
         );
         
         if (interestMatches.length > 0) {
-          score += (interestMatches.length / user.interests.length) * 30;
-          reasons.push(`Aligns with your interests in ${interestMatches.join(', ')}`);
+          const interestScore = (interestMatches.length / user.interests.length) * 15;
+          score += interestScore;
+          metadata.contentScore += interestScore;
+          reasons.push(`Aligns with your interests in ${interestMatches.slice(0, 2).join(', ')}`);
         }
       }
       
-      // Score based on experience level (20% weight)
+      // Experience level matching (15% weight)
       if (user.experienceLevel && course.level) {
         const experienceLevels = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
         const userLevelIndex = experienceLevels.indexOf(user.experienceLevel);
         const courseLevelIndex = experienceLevels.indexOf(course.level);
         
         if (userLevelIndex !== -1 && courseLevelIndex !== -1) {
-          // Prefer courses at user's level or one level above
+          let levelScore = 0;
           if (courseLevelIndex === userLevelIndex) {
-            score += 20;
-            reasons.push(`Perfect match for your ${user.experienceLevel} level`);
+            levelScore = 15;
+            reasons.push(`Perfect match for ${user.experienceLevel} level`);
           } else if (courseLevelIndex === userLevelIndex + 1) {
-            score += 15;
-            reasons.push(`Great next step from your ${user.experienceLevel} level`);
+            levelScore = 12;
+            reasons.push(`Next level up from ${user.experienceLevel}`);
           } else if (courseLevelIndex === userLevelIndex - 1) {
+            levelScore = 8;
+            reasons.push(`Build foundation for ${user.experienceLevel} skills`);
+          }
+          score += levelScore;
+          metadata.contentScore += levelScore;
+        }
+      }
+      
+      // ===== 2. COLLABORATIVE FILTERING (25% weight) =====
+      const collaborativeCount = collaborativeCourseIds.get(course._id.toString()) || 0;
+      if (collaborativeCount > 0) {
+        const collaborativeScore = Math.min(25, collaborativeCount * 2);
+        score += collaborativeScore;
+        metadata.collaborativeScore = collaborativeScore;
+        reasons.push(`${collaborativeCount} users with similar interests enrolled`);
+      }
+      
+      // ===== 3. LEARNING BEHAVIOR PATTERNS (15% weight) =====
+      
+      // Category continuation
+      if (userCategories.has(course.category)) {
+        score += 8;
+        metadata.behaviorScore += 8;
+        reasons.push(`Continues your ${course.category} learning path`);
+      }
+      
+      // Skill progression
+      const userSkillsArray = Array.from(userSkillsSet);
+      const courseSkillOverlap = (course.skills || []).filter(skill => 
+        userSkillsArray.some(userSkill => 
+          skill.toLowerCase().includes(userSkill.toLowerCase())
+        )
+      ).length;
+      
+      if (courseSkillOverlap > 0 && course.skills) {
+        const newSkillsCount = course.skills.length - courseSkillOverlap;
+        if (newSkillsCount > 0) {
+          score += Math.min(7, newSkillsCount * 1.5);
+          metadata.behaviorScore += Math.min(7, newSkillsCount * 1.5);
+          reasons.push(`Learn ${newSkillsCount} new skills building on what you know`);
+        }
+      }
+      
+      // ===== 4. COURSE QUALITY & POPULARITY (10% weight) =====
+      
+      // Rating score
+      const avgRating = course.rating?.average || course.rating || 0;
+      if (avgRating >= 4.5) {
+        score += 6;
+        metadata.popularityScore += 6;
+        reasons.push(`Excellent rating (${avgRating.toFixed(1)}/5)`);
+      } else if (avgRating >= 4.0) {
+        score += 4;
+        metadata.popularityScore += 4;
+        reasons.push(`Highly rated (${avgRating.toFixed(1)}/5)`);
+      }
+      
+      // Enrollment count
+      if (course.students >= 5000) {
+        score += 4;
+        metadata.popularityScore += 4;
+        reasons.push(`Popular: ${(course.students / 1000).toFixed(1)}K students`);
+      } else if (course.students >= 1000) {
+        score += 2;
+        metadata.popularityScore += 2;
+      }
+      
+      // Recency bonus for new courses
+      if (course.createdAt) {
+        const daysSinceCreation = (Date.now() - new Date(course.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+        if (daysSinceCreation < 30) {
+          score += 3;
+          reasons.push('New course!');
+        }
+      }
+      
+      // Questionnaire alignment bonus
+      if (user.recommendationProfile?.questionnaire) {
+        const questionnaire = user.recommendationProfile.questionnaire;
+        
+        // Goals alignment
+        if (questionnaire.goals && Array.isArray(questionnaire.goals)) {
+          const goalMatch = questionnaire.goals.some(goal => 
+            course.title?.toLowerCase().includes(goal.toLowerCase()) ||
+            course.description?.toLowerCase().includes(goal.toLowerCase()) ||
+            course.category?.toLowerCase().includes(goal.toLowerCase())
+          );
+          if (goalMatch) {
             score += 10;
-            reasons.push(`Good refresher for your ${user.experienceLevel} level`);
+            reasons.push('Matches your learning goals');
+          }
+        }
+        
+        // Learning style alignment
+        if (questionnaire.learningStyle) {
+          if (questionnaire.learningStyle === 'Visual' && course.thumbnail) {
+            score += 3;
+          } else if (questionnaire.learningStyle === 'Hands-on' && course.lessons?.length > 5) {
+            score += 3;
           }
         }
       }
       
-      // Bonus for progression courses (based on completed courses)
-      if (user.completedCourses && user.completedCourses.length > 0) {
-        const progressionBonus = user.completedCourses.filter(completed => {
-          // Check if this course is a logical next step
-          const isProgression = (
-            (completed.toLowerCase().includes('beginner') && course.level === 'Intermediate') ||
-            (completed.toLowerCase().includes('intermediate') && course.level === 'Advanced') ||
-            (completed.toLowerCase().includes('basic') && course.level !== 'Beginner')
-          );
-          return isProgression;
-        });
-        
-        if (progressionBonus.length > 0) {
-          score += 15;
-          reasons.push('Great next step in your learning journey');
+      // Ensure minimum discovery score
+      if (score < 15) {
+        score = 15 + Math.random() * 5;
+        if (reasons.length === 0) {
+          reasons.push('Recommended for skill exploration');
         }
-      }
-      
-      // Bonus points for popular courses (10% weight)
-      if (course.rating && course.rating.average >= 4.0) {
-        score += 5;
-        reasons.push(`Highly rated (${course.rating.average}/5)`);
-      }
-      
-      if (course.students >= 1000) {
-        score += 5;
-        reasons.push(`Popular with ${course.students.toLocaleString()} students`);
-      }
-      
-      // If no specific matches, give a base score for discovery
-      if (score <= 0) {
-        score = 10;
-        reasons.push('Recommended for skill expansion');
       }
       
       return {
         ...course.toObject(),
         recommendationScore: Math.round(score),
-        recommendationReasons: reasons,
-        matchType: score >= 50 ? 'high' : score >= 25 ? 'medium' : 'low'
+        recommendationReasons: reasons.slice(0, 3), // Top 3 reasons
+        matchType: score >= 60 ? 'high' : score >= 35 ? 'medium' : 'low',
+        scoreBreakdown: metadata
       };
     });
     
-    // Sort by recommendation score
+    // Sort by recommendation score (descending)
     recommendedCourses.sort((a, b) => b.recommendationScore - a.recommendationScore);
     
-    // Limit results
-    const limitedCourses = recommendedCourses.slice(0, parseInt(limit));
+    // Diversify recommendations - mix high, medium, and low matches
+    const highMatches = recommendedCourses.filter(c => c.matchType === 'high');
+    const mediumMatches = recommendedCourses.filter(c => c.matchType === 'medium');
+    const lowMatches = recommendedCourses.filter(c => c.matchType === 'low');
+    
+    let diversifiedCourses = [];
+    const limitNum = parseInt(limit);
+    
+    // Strategy: 60% high matches, 30% medium, 10% low for variety
+    const highCount = Math.ceil(limitNum * 0.6);
+    const mediumCount = Math.ceil(limitNum * 0.3);
+    const lowCount = limitNum - highCount - mediumCount;
+    
+    diversifiedCourses = [
+      ...highMatches.slice(0, highCount),
+      ...mediumMatches.slice(0, mediumCount),
+      ...lowMatches.slice(0, lowCount)
+    ];
+    
+    // If not enough courses, fill with remaining
+    if (diversifiedCourses.length < limitNum) {
+      const remainingCourses = recommendedCourses.filter(
+        c => !diversifiedCourses.includes(c)
+      );
+      diversifiedCourses = [
+        ...diversifiedCourses,
+        ...remainingCourses.slice(0, limitNum - diversifiedCourses.length)
+      ];
+    }
+    
+    // Final limit
+    const finalRecommendations = diversifiedCourses.slice(0, limitNum);
     
     res.json({
-      recommendations: limitedCourses,
+      success: true,
+      recommendations: finalRecommendations,
       total: recommendedCourses.length,
+      stats: {
+        highMatches: highMatches.length,
+        mediumMatches: mediumMatches.length,
+        lowMatches: lowMatches.length,
+        avgScore: Math.round(
+          recommendedCourses.reduce((sum, c) => sum + c.recommendationScore, 0) / 
+          recommendedCourses.length
+        )
+      },
       userProfile: {
         skills: user.skills || [],
         interests: user.interests || [],
         experienceLevel: user.experienceLevel || 'Beginner',
-        completedCourses: user.completedCourses || []
-      }
+        enrolledCoursesCount: enrolledCourses.length,
+        hasQuestionnaire: !!user.recommendationProfile?.questionnaire
+      },
+      algorithm: 'Hybrid (Content-Based + Collaborative Filtering + Behavior Analysis)'
     });
     
   } catch (error) {
     console.error('Error fetching course recommendations:', error);
-    res.status(500).json({ message: 'Failed to fetch recommendations' });
+    res.status(500).json({ 
+      success: false,
+      message: 'Failed to fetch recommendations',
+      error: error.message
+    });
   }
 });
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserStats } from '../hooks/useUserStats';
 import { User, Mail, Phone, MapPin, Link, Lock, Camera, Award, Activity, Eye, EyeOff } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
 const Profile: React.FC = () => {
   const { user, updateUser } = useAuth();
@@ -92,9 +93,19 @@ const Profile: React.FC = () => {
     
     setSaving(true);
     try {
-      const response = await fetch('/api/auth/change-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        setMessage('You must be logged in to change password.');
+        setSaving(false);
+        return;
+      }
+
+      const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+        method: 'PUT',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           currentPassword: passwordForm.current,
           newPassword: passwordForm.new
@@ -106,7 +117,8 @@ const Profile: React.FC = () => {
         setPasswordForm({ current: '', new: '', confirm: '' });
         setShowPasswordForm(false);
       } else {
-        setMessage('Failed to change password. Check your current password.');
+        const errorData = await response.json();
+        setMessage(errorData.message || 'Failed to change password. Check your current password.');
       }
     } catch (error) {
       setMessage('Error changing password. Please try again.');
