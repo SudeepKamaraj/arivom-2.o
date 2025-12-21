@@ -21,7 +21,7 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
 
   // Form states
   const [loginData, setLoginData] = useState({ email: '', password: '' });
-  const [signupData, setSignupData] = useState({ firstName: '', lastName: '', phone: '', email: '', password: '', confirmPassword: '' });
+  const [signupData, setSignupData] = useState({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
 
   const handleStartExplore = () => {
     const token = localStorage.getItem('authToken');
@@ -83,7 +83,6 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
     if (!nameOk1) return setError('Enter a valid first name (letters/spaces, min 2 characters).');
     if (!emailOk) return setError('Enter a valid email address (e.g., name@example.com).');
     if (!lastNameOk) return setError('Enter a valid last name (letters/spaces).');
-    if (!/^\d{10}$/.test(signupData.phone.trim())) return setError('Phone must be exactly 10 digits.');
     if (!passOk) return setError('Password must be 8+ chars with uppercase, lowercase, and a number.');
     if (signupData.confirmPassword !== signupData.password) return setError("Passwords don't match.");
 
@@ -101,7 +100,6 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
           name: signupData.firstName.trim(),
           lastName: signupData.lastName.trim(),
           email: signupData.email.trim(),
-          phone: signupData.phone.trim(),
           password: signupData.password,
           confirmPassword: signupData.confirmPassword
         }),
@@ -121,7 +119,7 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
           setError('');
           setSuccessMessage('Account created successfully! Please login with your credentials.');
           setActiveTab('login');
-          setSignupData({ firstName: '', lastName: '', phone: '', email: '', password: '', confirmPassword: '' });
+          setSignupData({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
           setLoading(false);
           setTimeout(() => {
             setSuccessMessage('');
@@ -144,7 +142,6 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
               name: signupData.firstName,
               lastName: signupData.lastName,
               email: signupData.email,
-              phone: signupData.phone,
               password: signupData.password,
               confirmPassword: signupData.confirmPassword
             })
@@ -157,7 +154,7 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
             setError('');
             setSuccessMessage('Account created successfully! Please login with your credentials.');
             setActiveTab('login');
-            setSignupData({ firstName: '', lastName: '', phone: '', email: '', password: '', confirmPassword: '' });
+            setSignupData({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
             setLoading(false);
             setTimeout(() => {
               setSuccessMessage('');
@@ -559,19 +556,6 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                      <div className="relative">
-                        <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                        <input
-                          type="tel"
-                          value={signupData.phone}
-                          onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                          placeholder="10-digit phone number"
-                        />
-                      </div>
-                    </div>
-                    <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
@@ -610,7 +594,6 @@ export default function LandingPage({ onLoginSuccess, onNavigateToOtp }: Landing
                       disabled={
                         loading ||
                         !signupData.firstName ||
-                        !signupData.phone ||
                         !signupData.email ||
                         !signupData.password ||
                         !signupData.confirmPassword
